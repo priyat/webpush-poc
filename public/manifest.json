@@ -1,0 +1,11 @@
+{
+  "name": "Web Push Notification POC",
+  "short_name": "WebPush",
+  "description": "Web Push Notification with Firebase",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#1976d2",
+  "background_color": "#ffffff"
+}

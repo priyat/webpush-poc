@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  password  String
+  name      String
+  role      Role       @default(USER)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  messages      Message[]
+  notifications Notification[]
+  deviceTokens  DeviceToken[]
+
+  @@index([email])
+  @@index([role])
+}
+
+enum Role {
+  SUPERADMIN
+  USER
+}
+
+model Message {
+  id        String     @id @default(cuid())
+  title     String
+  content   String
+  createdBy String
+  creator   User       @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  recipients    MessageRecipient[]
+  notifications Notification[]
+
+  @@index([createdBy])
+  @@index([createdAt])
+}
+
+model MessageRecipient {
+  id        String   @id @default(cuid())
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@unique([messageId, userId])
+  @@index([messageId])
+  @@index([userId])
+}
+
+model Notification {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messageId String
+  message   Message    @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  read      Boolean    @default(false)
+  sentAt    DateTime   @default(now())
+  readAt    DateTime?
+  createdAt DateTime   @default(now())
+
+  @@unique([userId, messageId])
+  @@index([userId])
+  @@index([messageId])
+  @@index([read])
+}
+
+model DeviceToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([isActive])
+}
